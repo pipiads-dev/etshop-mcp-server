@@ -1,0 +1,1841 @@
+{
+  "author": "Etshop",
+  "description": "MCP server for Etsy market research: shop & product sales data, keyword search volume, competitor shop monitoring (Etshop API).",
+  "homepage": "https://api.etshop.ai",
+  "identifier": "pipiads-dev-etshop-mcp-server",
+  "name": "Etshop: Etsy Market Research",
+  "prompts": [],
+  "resources": [],
+  "tags": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "etsy",
+    "etsy-seller",
+    "etsy-seo",
+    "etsy-keyword-research",
+    "product-research",
+    "ecommerce",
+    "market-research",
+    "claude",
+    "ai-agent",
+    "etshop"
+  ],
+  "tools": [
+    {
+      "name": "get_credits_balance",
+      "title": "Get Credits Balance",
+      "description": "Get the remaining balance of all three Etshop credit types in one call: Credits (shop & product data), Keyword Credits (keyword search) and Monitor Credits (shop monitoring). Free. Call this before large research tasks to plan spending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Credits Balance",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "list_categories",
+      "title": "List Etsy Categories",
+      "description": "Find Etsy category IDs to use as `categories` in search_products. Use `search` (e.g. \"linens\" or \"necklace\") to get matching categories with their full path. That is the cheapest way to find an ID. Without `search` it returns the category tree down to `max_depth` levels (default 2; the full 3-level tree is very large). Pass `shop_id` to limit it to the categories a shop sells in. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "description": "Case-insensitive substring of a category name; returns flat {id, path} matches.",
+            "type": "string"
+          },
+          "max_depth": {
+            "description": "Tree depth when not searching (1-3). Default 2.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "shop_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Optional Etsy shop ID; return only categories this shop has products in."
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Etsy Categories",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "search_shops",
+      "title": "Search Etsy Shops",
+      "description": "Search and filter open Etsy shops by name/headline keywords, sales, reviews, favorites, views, price, country, star seller, product type and opening date, sorted by growth over a period (e.g. fastest-growing shops in the last 7 days) or totals. Also the way to find a shop's ID from its name. COST: 1 Credit per returned shop (empty results are free). Returned shops are unlocked for 3 days for the free get_shop_daily_stats / get_shop_trend. At most the first 10,000 results can be paged.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "times": {
+            "default": 2,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Growth period for *_growth fields and growth sorting: 1 yesterday, 2 last 7 days, 3 last 30 days, 4 last 90 days. Default 2."
+          },
+          "name": {
+            "description": "Keywords that must all appear in the shop name or headline (fuzzy). Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "exclude_name": {
+            "description": "Exclude shops whose name or headline contains any of these keywords. Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "star_seller": {
+            "description": "true = Star Sellers only, false = non-Star Sellers only.",
+            "type": "boolean"
+          },
+          "avg_price_start": {
+            "description": "Minimum average product price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "avg_price_end": {
+            "description": "Maximum average product price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "total_product_num_start": {
+            "description": "Minimum number of listings.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total_product_num_end": {
+            "description": "Maximum number of listings.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "created_time_start": {
+            "description": "Shop opened on or after this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "created_time_end": {
+            "description": "Shop opened on or before this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "average_rating_start": {
+            "description": "Minimum shop rating (0-5).",
+            "type": "number",
+            "minimum": 0
+          },
+          "average_rating_end": {
+            "description": "Maximum shop rating (0-5).",
+            "type": "number",
+            "minimum": 0
+          },
+          "country_code": {
+            "description": "Shop country/region codes (ISO 3166-1 alpha-2), e.g. US, GB, DE. Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "sold_count_start": {
+            "description": "Minimum total sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sold_count_end": {
+            "description": "Maximum total sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total_rating_count_start": {
+            "description": "Minimum total reviews.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total_rating_count_end": {
+            "description": "Maximum total reviews.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "favorites_count_start": {
+            "description": "Minimum total favorites.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "favorites_count_end": {
+            "description": "Maximum total favorites.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "views_start": {
+            "description": "Minimum total views.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "views_end": {
+            "description": "Maximum total views.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "product_type": {
+            "description": "Filter by product type(s): Handmade, Digital, Vintage, Customizable, Others.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Handmade",
+                "Digital",
+                "Vintage",
+                "Customizable",
+                "Others"
+              ]
+            }
+          },
+          "is_real_sale": {
+            "description": "true = only shops that have real (verified) sales data.",
+            "type": "boolean"
+          },
+          "order_by": {
+            "description": "Sort field. Default sale_growth (sales growth in the `times` period).",
+            "type": "string",
+            "enum": [
+              "sale_growth",
+              "view_growth",
+              "collection_growth",
+              "review_growth",
+              "total_sale",
+              "total_view",
+              "total_collection",
+              "total_review"
+            ]
+          },
+          "direction": {
+            "description": "Sort direction. Default `desc`.",
+            "type": "string",
+            "enum": [
+              "desc",
+              "asc"
+            ]
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 10. Each returned record costs 1 Credit, so request only what you need.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Search Etsy Shops",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_top_selling_shops",
+      "title": "Top Selling Etsy Shops",
+      "description": "Etsy best-selling shops leaderboard for a day, week (Mon-Sun) or calendar month, ranked by sales in that period. Filters: average price, listing count, opening date. COST: 1 Credit per returned shop. Returned shops are unlocked for 3 days for the free get_shop_daily_stats / get_shop_trend.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "times": {
+            "default": 2,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Ranking type: 1 daily, 2 weekly, 3 monthly. Default 2."
+          },
+          "start_time": {
+            "description": "Start of the ranking period: the day (daily), the Monday (weekly) or the 1st of the month (monthly). Omit for the latest period. Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC+8).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "avg_price_start": {
+            "description": "Minimum average product price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "avg_price_end": {
+            "description": "Maximum average product price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "total_product_num_start": {
+            "description": "Minimum number of listings.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total_product_num_end": {
+            "description": "Maximum number of listings.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "create_date_start": {
+            "description": "Shop opened on or after this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "create_date_end": {
+            "description": "Shop opened on or before this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 10. Each returned record costs 1 Credit, so request only what you need.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Top Selling Etsy Shops",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "search_closed_shops",
+      "title": "Search Closed Etsy Shops",
+      "description": "Search Etsy shops that have closed, with their sales before closing: useful for finding niches where a successful seller left (demand without that supplier). Filters: sales, sales in the 30 days before closing, reviews, favorites, price, listing count, rating, country, product type, opening and closing dates. COST: 1 Credit per returned shop. Returned shops are unlocked for 3 days for the free shop stats tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Keywords that must all appear in the shop name or headline (fuzzy). Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "sold_count_start": {
+            "description": "Minimum total sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sold_count_end": {
+            "description": "Maximum total sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sold_count_30_start": {
+            "description": "Minimum sales in the 30 days before closing.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sold_count_30_end": {
+            "description": "Maximum sales in the 30 days before closing.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total_rating_count_start": {
+            "description": "Minimum total reviews.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total_rating_count_end": {
+            "description": "Maximum total reviews.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "favorites_count_start": {
+            "description": "Minimum total favorites.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "favorites_count_end": {
+            "description": "Maximum total favorites.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "avg_price_start": {
+            "description": "Minimum average product price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "avg_price_end": {
+            "description": "Maximum average product price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "total_product_num_start": {
+            "description": "Minimum number of listings.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "total_product_num_end": {
+            "description": "Maximum number of listings.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "average_rating_start": {
+            "description": "Minimum shop rating (0-5).",
+            "type": "number",
+            "minimum": 0
+          },
+          "average_rating_end": {
+            "description": "Maximum shop rating (0-5).",
+            "type": "number",
+            "minimum": 0
+          },
+          "country_code": {
+            "description": "Shop country/region codes (ISO 3166-1 alpha-2), e.g. US, GB, DE. Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "product_type": {
+            "description": "Filter by product type(s): Handmade, Digital, Vintage, Customizable, Others.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Handmade",
+                "Digital",
+                "Vintage",
+                "Customizable",
+                "Others"
+              ]
+            }
+          },
+          "create_date_start": {
+            "description": "Shop opened on or after this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "create_date_end": {
+            "description": "Shop opened on or before this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "close_time_start": {
+            "description": "Shop closed on or after this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "close_time_end": {
+            "description": "Shop closed on or before this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "is_real_sale": {
+            "description": "true = only shops with real (verified) sales data.",
+            "type": "boolean"
+          },
+          "order_by": {
+            "description": "Sort field. Default sold_count_30 (sales in the 30 days before closing).",
+            "type": "string",
+            "enum": [
+              "sold_count_30",
+              "close_time",
+              "total_sale",
+              "total_collection",
+              "total_review",
+              "create_date",
+              "total_product_num"
+            ]
+          },
+          "direction": {
+            "description": "Sort direction. Default `desc`.",
+            "type": "string",
+            "enum": [
+              "desc",
+              "asc"
+            ]
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 10. Each returned record costs 1 Credit, so request only what you need.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Search Closed Etsy Shops",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_shop_details",
+      "title": "Get Etsy Shop Details",
+      "description": "Full profile of one Etsy shop by shop ID: rating, star seller, total sales, sales in the last 30 days, reviews, favorites, views, average price, active listings, location, languages, opening/closing time, top categories and product-type mix. COST: 2 Credits per call (404 if the shop doesn't exist). Unlocks the shop for 3 days for the free get_shop_daily_stats / get_shop_trend. If you only know the shop name, find the ID with search_shops(name=..., page_size=1).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shop_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Etsy shop ID."
+          }
+        },
+        "required": [
+          "shop_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Etsy Shop Details",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_shop_daily_stats",
+      "title": "Etsy Shop Daily Stats",
+      "description": "Day-by-day data of one Etsy shop (newest first, last 90 days max, paginated): daily sales, reviews and favorites. The shop must have been returned in the last 3 days by search_shops, get_top_selling_shops, search_closed_shops, get_shop_details, search_products or get_keyword_products. Free. For a compact growth series use get_shop_trend.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shop_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Etsy shop ID."
+          },
+          "start_time": {
+            "description": "Start date (inclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "end_time": {
+            "description": "End date (exclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 20.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "shop_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Shop Daily Stats",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_shop_trend",
+      "title": "Etsy Shop Growth Trend",
+      "description": "Daily growth series of one Etsy shop (oldest first, last 90 days max, no pagination) plus totals over the range: sales, reviews and favorites growth. Good for charts and spotting spikes. The shop must have been returned in the last 3 days by search_shops, get_top_selling_shops, search_closed_shops, get_shop_details, search_products or get_keyword_products. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shop_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Etsy shop ID."
+          },
+          "start_time": {
+            "description": "Start date (inclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "end_time": {
+            "description": "End date (exclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "shop_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Shop Growth Trend",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "search_products",
+      "title": "Search Etsy Products",
+      "description": "Search and filter Etsy listings (products) by title/tag keywords, category, shop, price, sales, real sales, reviews, favorites, views, listing date, Bestseller / Etsy's Pick badges, video and product type, sorted by growth over a period (e.g. trending products with the fastest sales growth in the last 7 days) or totals. Use shop_id to list a specific shop's products. COST: 1 Credit per returned product (empty results are free). Returned products and their shops are unlocked for 3 days for the free product/shop detail, stats, trend and review tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "times": {
+            "default": 2,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Growth period for *_growth fields and growth sorting: 5 last 3 days, 2 last 7 days, 3 last 30 days, 4 last 90 days. Default 2."
+          },
+          "name": {
+            "description": "Keywords that must all appear in the listing title or tags. Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "exclude_name": {
+            "description": "Exclude listings whose title contains any of these keywords. Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "categories": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Category ID from list_categories (any level; subcategories included)."
+          },
+          "shop_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Only products of this shop (closed shops included)."
+          },
+          "price_start": {
+            "description": "Minimum price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "price_end": {
+            "description": "Maximum price (USD).",
+            "type": "number",
+            "minimum": 0
+          },
+          "created_time_start": {
+            "description": "Listed on or after this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "created_time_end": {
+            "description": "Listed on or before this date. Format YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "bestseller": {
+            "description": "true = only listings with the Bestseller badge.",
+            "type": "boolean"
+          },
+          "etsy_pick": {
+            "description": "true = only Etsy's Pick listings.",
+            "type": "boolean"
+          },
+          "with_video": {
+            "description": "true = only listings with a video.",
+            "type": "boolean"
+          },
+          "sale_start": {
+            "description": "Minimum total sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sale_end": {
+            "description": "Maximum total sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "real_sale_start": {
+            "description": "Minimum real (verified) sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "real_sale_end": {
+            "description": "Maximum real (verified) sales.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "review_start": {
+            "description": "Minimum total reviews.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "review_end": {
+            "description": "Maximum total reviews.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "collection_start": {
+            "description": "Minimum total favorites.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "collection_end": {
+            "description": "Maximum total favorites.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "view_start": {
+            "description": "Minimum total views.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "view_end": {
+            "description": "Maximum total views.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "product_type": {
+            "description": "Filter by product type(s): Handmade, Digital, Vintage, Customizable, Others.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Handmade",
+                "Digital",
+                "Vintage",
+                "Customizable",
+                "Others"
+              ]
+            }
+          },
+          "is_real_sale": {
+            "description": "true = only listings with real (verified) sales.",
+            "type": "boolean"
+          },
+          "order_by": {
+            "description": "Sort field. Default review_growth.",
+            "type": "string",
+            "enum": [
+              "sale_growth",
+              "view_growth",
+              "collection_growth",
+              "review_growth",
+              "real_sale_growth",
+              "total_sale",
+              "total_view",
+              "total_collection",
+              "total_review",
+              "real_sale",
+              "create_date"
+            ]
+          },
+          "direction": {
+            "description": "Sort direction. Default `desc`.",
+            "type": "string",
+            "enum": [
+              "desc",
+              "asc"
+            ]
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 10. Each returned record costs 1 Credit, so request only what you need.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Search Etsy Products",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_product_details",
+      "title": "Get Etsy Product Details",
+      "description": "Full details of one Etsy listing: price, sales, real sales, reviews, favorites, views, all tags, category path, product type, shop rating and sales, plus Bestseller / Etsy's Pick badge history (periods and monthly distribution). The product must have been returned in the last 3 days by search_products or get_keyword_products. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Etsy listing (product) ID."
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Get Etsy Product Details",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_product_daily_stats",
+      "title": "Etsy Product Daily Stats",
+      "description": "Day-by-day data of one Etsy listing (newest first, last 90 days max, paginated). The product must have been returned in the last 3 days by search_products or get_keyword_products. Free. For a compact growth series use get_product_trend.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Etsy listing (product) ID."
+          },
+          "start_time": {
+            "description": "Start date (inclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "end_time": {
+            "description": "End date (exclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 20.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Product Daily Stats",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_product_trend",
+      "title": "Etsy Product Growth Trend",
+      "description": "Daily growth series of one Etsy listing (oldest first, last 90 days max, no pagination) plus totals over the range. Good for charts and spotting when a product took off. The product must have been returned in the last 3 days by search_products or get_keyword_products. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Etsy listing (product) ID."
+          },
+          "start_time": {
+            "description": "Start date (inclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "end_time": {
+            "description": "End date (exclusive). Accepts a Unix timestamp in seconds, or a date like \"2026-11-01\" (interpreted as 00:00 UTC).",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Product Growth Trend",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_product_reviews",
+      "title": "Etsy Product Reviews",
+      "description": "Buyer reviews of one Etsy listing, filterable by star rating, variation (SKU) and photo reviews. Use low-star reviews to find customer pain points and product improvement ideas. The product must have been returned in the last 3 days by search_products or get_keyword_products. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Etsy listing (product) ID."
+          },
+          "review_star": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Only reviews with this star rating (1-5)."
+          },
+          "sku": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "SKU image ID: only reviews for this variation."
+          },
+          "with_photo": {
+            "description": "true = only reviews with buyer photos.",
+            "type": "boolean"
+          },
+          "order_by": {
+            "description": "Sort by review date or rating. Default: most recently collected first.",
+            "type": "string",
+            "enum": [
+              "date",
+              "rating"
+            ]
+          },
+          "direction": {
+            "description": "Sort direction. Default `desc`.",
+            "type": "string",
+            "enum": [
+              "desc",
+              "asc"
+            ]
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 20.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "product_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Product Reviews",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "search_keyword",
+      "title": "Etsy Keyword Search",
+      "description": "Core metrics for one Etsy search keyword / tag: competition (number of listings using it), shop competition, real sales, total reviews and favorites of those listings, and Google monthly search volume, CPC and paid difficulty. COST: 1 Keyword Credit per keyword; repeating the same keyword within 30 days is free (`is_deductions=false`); unknown keywords return {} and are free. A charged search unlocks the keyword for 30 days in get_keyword_analytics, get_related_keywords and get_keyword_products (all free). Case-insensitive.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The keyword, e.g. \"wall art\"."
+          },
+          "country": {
+            "description": "Country/region (ISO 3166-1 alpha-2, e.g. US) for the Google search volume / CPC data. Omit or ALL for global.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Keyword Search",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_keyword_analytics",
+      "title": "Etsy Keyword Analytics",
+      "description": "Deep market analysis of an Etsy keyword: average real sales, average price, favorites and reviews per listing, up to 80 most popular co-occurring tags, top categories, price distribution of top listings and processing-time distribution. Free, but the keyword must have been searched with search_keyword in the last 30 days.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The keyword (case-insensitive)."
+          }
+        },
+        "required": [
+          "keyword"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Keyword Analytics",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_related_keywords",
+      "title": "Etsy Related Keywords",
+      "description": "Keyword ideas with metrics (competition, shop competition, real sales, reviews, favorites, Google volume/CPC). mode `related` = other tags used by top listings for the keyword; `similar` = keywords with similar wording; `all` = both; `shop` = all tags used by a shop's listings (needs shop_id); `product` = tags of one listing (needs product_id). Free. For related/similar/all the keyword must have been searched with search_keyword in the last 30 days; for shop/product the shop or product must have been returned by a shop/product tool in the last 3 days.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "related",
+              "similar",
+              "all",
+              "shop",
+              "product"
+            ],
+            "description": "What to look up (see description)."
+          },
+          "keyword": {
+            "description": "Required for related / similar / all.",
+            "type": "string"
+          },
+          "shop_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Required for mode=shop."
+          },
+          "product_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Required for mode=product."
+          },
+          "country": {
+            "description": "Country/region (ISO 3166-1 alpha-2, e.g. US) for the Google search volume / CPC data. Omit or ALL for global.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Max keywords to return (sorted by competition, highest first). Default 50; shop mode can return thousands.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Related Keywords",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_keyword_products",
+      "title": "Etsy Listings for a Keyword",
+      "description": "Etsy listings whose tags exactly match a keyword: the actual competitors for that search term, with sales, reviews and favorites growth. Sort by 7-day review/favorite growth, totals or listing date. Free, but the keyword must have been searched with search_keyword in the last 30 days. Returned products and their shops are unlocked for 3 days for the free product/shop detail, stats, trend and review tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The keyword, exactly matched against listing tags (case-insensitive)."
+          },
+          "name": {
+            "description": "Further require these words in the listing tags or title. Pass an array or a comma-separated string.",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "order_by": {
+            "description": "Sort field. Default review_growth (7-day review growth).",
+            "type": "string",
+            "enum": [
+              "review_growth",
+              "collection_growth",
+              "total_collection",
+              "total_review",
+              "create_date"
+            ]
+          },
+          "direction": {
+            "description": "Sort direction. Default `desc`.",
+            "type": "string",
+            "enum": [
+              "desc",
+              "asc"
+            ]
+          },
+          "current_page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "page_size": {
+            "description": "Records per page (1-100). Default 10.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Etsy Listings for a Keyword",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "check_shops_monitorable",
+      "title": "Check Shops Can Be Monitored",
+      "description": "Pre-check up to 50 Etsy shops before monitoring: tells which can be monitored and why others can't (already monitored, URL not parseable, shop closed...). Creates nothing and costs nothing. Run this before add_shop_monitors.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Etsy shop names or shop URLs, e.g. \"PrintPalaceStudio\" or \"https://www.etsy.com/shop/PrintPalaceStudio\". Max 50."
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Check Shops Can Be Monitored",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "add_shop_monitors",
+      "title": "Start Monitoring Etsy Shops",
+      "description": "Start monitoring up to 50 competitor Etsy shops (by name or URL). Monitored shops get hourly-updated sales, revenue, new listings, reviews and favorites tracking, incl. per-listing real sales. COST: 1 Monitor Credit per shop successfully added; each monitor runs a fixed 30 days then stops; stopping early does NOT refund. The whole request fails with 403001 if Monitor Credits < number of shops submitted; shops that fail to add are refunded. Confirm with the user before calling, and run check_shops_monitorable first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Etsy shop names or shop URLs, e.g. \"PrintPalaceStudio\" or \"https://www.etsy.com/shop/PrintPalaceStudio\". Max 50."
+          },
+          "group_id": {
+            "description": "Optional group to put the shops in (from list_monitor_groups).",
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Start Monitoring Etsy Shops",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "list_shop_monitors",
+      "title": "List Monitored Shops",
+      "description": "List shops currently being monitored with their growth today, yesterday, last 7 days and since monitoring started (sales, new listings, reviews, favorites). Sort by any of these, filter by name or group. Returns the monitor `id` (for stop/move) and shop `name` (for the detail tools). Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shop_name": {
+            "description": "Shop name or URL (fuzzy).",
+            "type": "string"
+          },
+          "group_id": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32,
+            "description": "Monitor group ID (32 characters) from list_monitor_groups."
+          },
+          "order_by": {
+            "description": "Sort field. Suffix _1 = yesterday, _7 = last 7 days, _total = since monitoring started, none = today. Default sold_count.",
+            "type": "string",
+            "enum": [
+              "sold_count",
+              "sold_count_1",
+              "sold_count_7",
+              "sold_count_total",
+              "product_count",
+              "product_count_1",
+              "product_count_7",
+              "product_count_total",
+              "favorites_count",
+              "favorites_count_1",
+              "favorites_count_7",
+              "favorites_count_total",
+              "total_rating_count",
+              "total_rating_count_1",
+              "total_rating_count_7",
+              "total_rating_count_total"
+            ]
+          },
+          "direction": {
+            "description": "Sort direction. Default `desc`.",
+            "type": "string",
+            "enum": [
+              "desc",
+              "asc"
+            ]
+          },
+          "page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "per_page": {
+            "description": "Records per page (1-100). Default 10.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Monitored Shops",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_monitor_overview",
+      "title": "Monitored Shops Overview",
+      "description": "Aggregate growth across all currently monitored shops (or one group): total sales, new listings, reviews and favorites within a time range, plus the same totals since monitoring started. Free. (Per-shop revenue is in get_monitored_shop.)",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Range start: Unix seconds or YYYY-MM-DD (UTC)."
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Range end: Unix seconds or YYYY-MM-DD (UTC)."
+          },
+          "group_id": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32,
+            "description": "Monitor group ID (32 characters) from list_monitor_groups."
+          }
+        },
+        "required": [
+          "start_time",
+          "end_time"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Monitored Shops Overview",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_monitored_shop",
+      "title": "Monitored Shop Details",
+      "description": "Everything about one monitored shop in one call: its monitoring detail plus growth today / yesterday / 7 days / 30 days / whole period for sales, revenue (USD), new listings, reviews and favorites. Free. If you get 404, the shop is not currently monitored; check list_shop_monitors.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shop_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact shop name as returned in `name` by list_shop_monitors."
+          }
+        },
+        "required": [
+          "shop_name"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Monitored Shop Details",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_monitored_shop_sales",
+      "title": "Monitored Shop Listing Sales",
+      "description": "Per-listing real sales and revenue of a monitored shop during its current monitoring period: shows exactly which products are selling. Only for shops with a public sold page (have_sold_page = 1 in list_shop_monitors). Free. If you get 404, the shop is not currently monitored; check list_shop_monitors.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shop_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact shop name as returned in `name` by list_shop_monitors."
+          },
+          "order_by": {
+            "description": "Sort field.",
+            "type": "string",
+            "enum": [
+              "real_sale",
+              "real_revenue",
+              "product_created_at"
+            ]
+          },
+          "direction": {
+            "description": "Sort direction. Default `desc`.",
+            "type": "string",
+            "enum": [
+              "desc",
+              "asc"
+            ]
+          },
+          "page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "per_page": {
+            "description": "Records per page (1-100). Default 10.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "shop_name"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Monitored Shop Listing Sales",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "list_monitor_history",
+      "title": "Stopped Monitors History",
+      "description": "Monitors that have stopped (expired after 30 days or stopped manually) and not been deleted, newest first. Their `id` is used by delete_monitor_records. Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "description": "Page number, starting at 1. Default 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "per_page": {
+            "description": "Records per page (1-100). Default 10.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Stopped Monitors History",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "stop_shop_monitors",
+      "title": "Stop Monitoring Shops",
+      "description": "Stop running monitors by monitor id (from list_shop_monitors). Consumed Monitor Credits are NOT refunded; data is kept in list_monitor_history; restarting is charged again. Confirm with the user before calling.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Monitor IDs from list_shop_monitors."
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Stop Monitoring Shops",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "delete_monitor_records",
+      "title": "Delete Stopped Monitors",
+      "description": "Permanently delete stopped monitor records (ids from list_monitor_history). Running monitors are not affected (stop them first). Free. Confirm with the user before calling.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Monitor IDs from list_monitor_history."
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Delete Stopped Monitors",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "list_monitor_groups",
+      "title": "List Monitor Groups",
+      "description": "List your shop-monitor groups (id and name). Free.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "List Monitor Groups",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "manage_monitor_groups",
+      "title": "Manage Monitor Groups",
+      "description": "Organize monitored shops into groups. action=create (group_name) creates a group (max 200); action=rename (group_id, group_name); action=move (monitor_id, group_id or omit to ungroup) moves one monitor; action=delete (group_id) deletes a group AND STOPS every shop monitored in it without refund (move shops out first to keep them). Free. Confirm with the user before deleting.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "rename",
+              "move",
+              "delete"
+            ]
+          },
+          "group_name": {
+            "description": "Group name (create / rename).",
+            "type": "string",
+            "maxLength": 100
+          },
+          "group_id": {
+            "description": "Target group ID (rename / delete / move; omit on move to ungroup).",
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          },
+          "monitor_id": {
+            "description": "Monitor ID from list_shop_monitors (move).",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Manage Monitor Groups",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ],
+  "version": "0.1.0"
+}

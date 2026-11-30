@@ -54,7 +54,24 @@ skills.sh 不用单独提交：用户执行 `npx skills add pipiads-dev/etshop-m
 3. 在 README、官网 `/doc` 页面和 API 控制台放上安装命令，引导用户安装，排名靠安装量推上去。
 4. 仓库有 star 之后，SkillsMP、claudemarketplaces.com 等站点会自动抓取（SkillsMP 要求 2 个以上 star）。
 
-## 5. 发布前检查
+## 5. LobeHub MCP 市场
+
+已发布，identifier 是 `pipiads-dev-etshop-mcp-server`，清单文件是仓库根目录的 `lhm.plugin.json`。market-cli 0.0.48 版没有 `plugin submit` 命令，流程如下：
+
+```bash
+npx -y @lobehub/market-cli login             # 用 pipiads-dev 登录
+npx -y @lobehub/market-cli github connect
+# 生成清单：必须在空的临时目录里执行。在仓库里执行的话，npx 会把 @etshop/mcp-server 解析成本仓库，导致启动失败。
+# 临时目录里还要放一个只有 description 的 package.json，否则 init 会报错。
+npx -y @lobehub/market-cli plugin init --stdio "npx -y @etshop/mcp-server"
+npx -y @lobehub/market-cli plugin publish https://github.com/pipiads-dev/etshop-mcp-server   # 首次发布
+npx -y @lobehub/market-cli plugin update     # 发新版本时（在 lhm.plugin.json 所在目录执行）
+npx -y @lobehub/market-cli plugin list       # 查看状态
+```
+
+Skills：CLI 只能给**已归属自己**的 skill 发新版本，不能新建。要等 LobeHub 爬虫从 GitHub 收录后，先执行 `lhm skill claim <identifier>` 认领，再执行 `lhm skill publish --dir skills/<name> --identifier <identifier>`。
+
+## 6. 发布前检查
 
 - [ ] 用真实 API Key 跑一遍：`get_credits_balance` → `search_keyword` → `get_keyword_analytics` → `search_products(page_size=3)` → `get_product_details`
 - [ ] 在 Claude Code 里加载这些 skills，用 “Is linen napkins a good Etsy niche?” 跑通 `etsy-niche-research`
