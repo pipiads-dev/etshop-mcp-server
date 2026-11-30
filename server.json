@@ -1,0 +1,48 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.pipiads-dev/etshop",
+  "title": "Etshop: Etsy Market Research",
+  "description": "Etsy market research: shop & product sales, keyword search volume, competitor shop monitoring.",
+  "websiteUrl": "https://api.etshop.ai",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@etshop/mcp-server",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ETSHOP_API_KEY",
+          "description": "Etshop API key. Create one at https://api.etshop.ai/dashboard",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "ETSHOP_TOOLSETS",
+          "description": "Optional comma-separated toolsets to enable: shop, product, keyword, monitor (default: all)",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/pipiads-dev/etshop-mcp-server"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/pipiads-dev/etshop-mcp-server/main/assets/etshop-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ]
+}

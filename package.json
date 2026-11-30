@@ -1,0 +1,65 @@
+{
+  "name": "@etshop/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server for Etsy market research: shop & product sales data, keyword search volume, competitor shop monitoring (Etshop API).",
+  "mcpName": "io.github.pipiads-dev/etshop",
+  "type": "module",
+  "bin": {
+    "etshop-mcp-server": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "dev": "tsc -p tsconfig.json --watch",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "etsy",
+    "etsy-seller",
+    "etsy-seo",
+    "etsy-keyword-research",
+    "product-research",
+    "ecommerce",
+    "market-research",
+    "claude",
+    "ai-agent",
+    "etshop"
+  ],
+  "homepage": "https://api.etshop.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pipiads-dev/etshop-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pipiads-dev/etshop-mcp-server/issues"
+  },
+  "author": "Etshop <service@etshop.ai>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
+}
