@@ -75,12 +75,12 @@ Skills：CLI 只能给**已归属自己**的 skill 发新版本，不能新建�
 
 上架包由脚本生成：`node scripts/build-workbuddy.mjs`，产物在 `dist-workbuddy/` 下。
 
-- `etshop-etsy-connector.zip`：**连接器包**，主推这个。用 stdio 启动 `npx -y @etshop/mcp-server@latest`，由 WorkBuddy 托管 Node 运行时，npm 源优先用 npmmirror。认证方式是 `auth_mode: "token"`，用户在表单里填 `ETSHOP_API_KEY`。包里带上了全部 6 个 skill。源文件在 `workbuddy/connector/`。
+- `etshop-etsy-connector.zip`：**连接器包**，主推这个。用 stdio 启动 `npx -y @etshop/mcp-server@<版本号>`（WorkBuddy 要求锁定版本），由 WorkBuddy 托管 Node 运行时，npm 源优先用 npmmirror。认证方式是 `auth_mode: "token"`，用户在表单里填 `ETSHOP_API_KEY`。包里带上了全部 6 个 skill。源文件在 `workbuddy/connector/`。
 - `skills/<name>.zip`：技能市场用的 6 个独立包。打包时把 `workbuddy/skills-meta.json` 里的 display_name、中英文介绍、示例等 WorkBuddy 专用字段注入到 frontmatter；仓库里的 `skills/*/SKILL.md` 保持标准格式，不改。
 
 前置条件：用微信登录开放平台，完成实名认证（企业用营业执照，个人用身份证加人脸），然后上传 zip、提交审核，审核通过后点"发布"。
 
-发新版本时：改 `workbuddy/connector/connector-meta.json` 里的 `version`（脚本会检查它和 package.json 一致），重新打包后提交审核。
+发新版本时：同时改 `workbuddy/connector/connector-meta.json` 的 `version` 和 `mcp.json` 里锁定的包版本（脚本会检查二者都和 package.json 一致），重新打包后提交审核。
 
 ## 7. 发布前检查
 

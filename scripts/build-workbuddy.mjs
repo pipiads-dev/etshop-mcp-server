@@ -31,6 +31,8 @@ cpSync(join(root, "skills"), join(conn, "skills"), { recursive: true });
 const connMeta = JSON.parse(readFileSync(join(conn, "connector-meta.json"), "utf8"));
 const pkgVersion = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 if (connMeta.version !== pkgVersion) throw new Error(`connector-meta.json version ${connMeta.version} != package.json ${pkgVersion}`);
+const mcpArgs = Object.values(JSON.parse(readFileSync(join(conn, "mcp.json"), "utf8")).mcpServers)[0].args;
+if (!mcpArgs.includes(`@etshop/mcp-server@${pkgVersion}`)) throw new Error(`mcp.json must pin @etshop/mcp-server@${pkgVersion} (WorkBuddy rejects unpinned versions)`);
 zip(out, "etshop-etsy-connector.zip", "etshop-etsy-connector");
 
 // 2. Skill market packages

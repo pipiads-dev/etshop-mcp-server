@@ -3,7 +3,7 @@
     "etshop-etsy": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@etshop/mcp-server@latest"],
+      "args": ["-y", "@etshop/mcp-server@0.1.0"],
       "env": { "ETSHOP_API_KEY": "${ETSHOP_API_KEY}" },
       "runtime": { "type": "node", "version": ">=18.0.0" },
       "npmRegistries": ["https://registry.npmmirror.com", "https://registry.npmjs.org"],
