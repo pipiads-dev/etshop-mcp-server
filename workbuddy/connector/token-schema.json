@@ -1,0 +1,18 @@
+{
+  "title": "连接 Etshop",
+  "title_en": "Connect Etshop",
+  "description": "填写 Etshop API Key 即可使用。凭证仅保存在本机 ~/.workbuddy 目录，不会上传。",
+  "description_en": "Enter your Etshop API key. It is stored locally in ~/.workbuddy only.",
+  "docUrl": "https://api.etshop.ai/dashboard",
+  "docLabel": "如何获取 API Key？",
+  "fields": [
+    {
+      "key": "ETSHOP_API_KEY",
+      "label": "API Key",
+      "type": "password",
+      "required": true,
+      "placeholder": "在 api.etshop.ai 开发者中心 → API Keys 中创建",
+      "description": "Etshop Open API 密钥。查询会消耗账户积分，可随时在开发者中心停用或重置。"
+    }
+  ]
+}

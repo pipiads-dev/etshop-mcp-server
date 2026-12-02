@@ -1,0 +1,25 @@
+{
+  "name": "Etshop Etsy 选品",
+  "name_zh": "Etshop Etsy 选品",
+  "name_en": "Etshop Etsy Research",
+  "description": "Etsy market research: real sales, trending products, keyword search volume and competitor shop monitoring.",
+  "description_zh": "Etsy 市场数据：真实销量、爆款新品、关键词搜索量与竞争度、竞品店铺监控，一句话完成选品和竞品分析。",
+  "description_en": "Etsy market data: real sales, trending products, keyword search volume and competition, competitor shop monitoring.",
+  "source": "etshop-etsy",
+  "type": "mcp",
+  "auth_mode": "token",
+  "version": "0.1.0",
+  "minWorkbuddyVersion": "5.0.0",
+  "examples_zh": [
+    "找出最近 90 天开始出单、价格 40 美元以下的 Etsy 手工首饰爆款",
+    "linen napkins 在 Etsy 上是个好赛道吗？给我搜索量、竞争度和头部卖家",
+    "etsy.com/shop/XYZ 这家店月销多少？最畅销的是哪些商品？",
+    "帮我的定制宠物画像 listing 写一个标题和 13 个标签"
+  ],
+  "examples_en": [
+    "Find trending handmade jewelry on Etsy under $40 that started selling in the last 90 days",
+    "Is 'linen napkins' a good Etsy niche? Show search volume, competition and top sellers",
+    "How much does etsy.com/shop/XYZ sell and what are its best sellers?",
+    "Write a title and 13 Etsy tags for my personalized dog portrait listing"
+  ]
+}

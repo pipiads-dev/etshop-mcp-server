@@ -1,0 +1,54 @@
+{
+  "author": "Etshop",
+  "version": "1.0.0",
+  "skills": {
+    "etsy-niche-research": {
+      "display_name": "Etsy 赛道验证",
+      "display_name_en": "Etsy Niche Research",
+      "description_zh": "用真实搜索量、竞争度、销量和价格数据验证 Etsy 选品赛道，输出能不能做的结论报告。",
+      "description_en": "Validate an Etsy niche with real search volume, competition, sales and price data, and get a go/no-go report.",
+      "examples_zh": ["linen napkins 在 Etsy 上是个好赛道吗？", "帮我找 5 个低竞争的 Etsy 家居关键词", "对比一下宠物画像和定制项链哪个更值得做"],
+      "examples_en": ["Is 'linen napkins' a good Etsy niche?", "Find 5 low-competition Etsy home decor keywords", "Compare pet portraits vs custom necklaces as Etsy niches"]
+    },
+    "etsy-product-research": {
+      "display_name": "Etsy 爆款挖掘",
+      "display_name_en": "Etsy Product Research",
+      "description_zh": "挖掘 Etsy 上销量增长快的爆款和新品，分析卖点并从评论里找改进机会。",
+      "description_en": "Find fast-growing and newly breaking-out Etsy products, analyse why they sell and mine reviews for ideas.",
+      "examples_zh": ["找出最近 90 天开始出单、40 美元以下的手工首饰爆款", "Etsy 婚礼类目现在什么卖得最好？", "分析这个 listing 为什么卖得好"],
+      "examples_en": ["Find trending handmade jewelry under $40 that started selling in the last 90 days", "What's selling best in Etsy weddings right now?", "Analyse why this Etsy listing sells so well"]
+    },
+    "etsy-competitor-analysis": {
+      "display_name": "Etsy 竞品店铺分析",
+      "display_name_en": "Etsy Competitor Analysis",
+      "description_zh": "深度分析一家 Etsy 竞品店铺：销量与增长趋势、畅销品、定价、标签和差评，并和同类店铺对比。",
+      "description_en": "Deep-dive a competitor Etsy shop: sales trend, best sellers, pricing, tags and complaints, benchmarked against peers.",
+      "examples_zh": ["etsy.com/shop/XYZ 这家店月销多少？", "这家店最畅销的 10 个商品是什么？", "我该怎么和这家店竞争？"],
+      "examples_en": ["How much does etsy.com/shop/XYZ sell per month?", "What are this shop's top 10 best sellers?", "How can I compete with this shop?"]
+    },
+    "etsy-listing-seo": {
+      "display_name": "Etsy 标题标签 SEO",
+      "display_name_en": "Etsy Listing SEO",
+      "description_zh": "基于真实关键词搜索量和竞争度，为 Etsy listing 写标题和 13 个标签。",
+      "description_en": "Write an Etsy listing title and 13 tags from real keyword search volume and competition data.",
+      "examples_zh": ["帮我的定制宠物画像写标题和 13 个标签", "我的 listing 为什么没有流量？", "给 boho wall art 推荐关键词"],
+      "examples_en": ["Write a title and 13 tags for my personalized dog portrait", "Why does my Etsy listing get no views?", "Suggest keywords for boho wall art"]
+    },
+    "etsy-shop-monitoring": {
+      "display_name": "Etsy 竞品监控",
+      "display_name_en": "Etsy Shop Monitoring",
+      "description_zh": "对竞品 Etsy 店铺做 30 天逐小时监控：销量、收入、上新、评论，并生成日报或周报。",
+      "description_en": "Monitor competitor Etsy shops hourly for 30 days (sales, revenue, new listings, reviews) with daily or weekly reports.",
+      "examples_zh": ["帮我监控这 3 家竞品店铺", "给我出一份竞品店铺本周报告", "监控中的店铺现在哪个商品卖得最好？"],
+      "examples_en": ["Monitor these 3 competitor shops for me", "Give me this week's competitor shop report", "Which product is selling best in my monitored shops right now?"]
+    },
+    "etshop-api": {
+      "display_name": "Etshop API 直连",
+      "display_name_en": "Etshop API",
+      "description_zh": "直接通过 HTTPS 调用 Etshop Open API 查询 Etsy 店铺、商品、关键词和监控数据，也可用于编写集成脚本。",
+      "description_en": "Call the Etshop Open API over HTTPS for Etsy shop, product, keyword and monitoring data, or write integrations.",
+      "examples_zh": ["用 curl 查一下关键词 wall art 的搜索量", "写一个脚本每天拉取竞品店铺销量", "Etshop API 怎么调用？"],
+      "examples_en": ["Use curl to get search volume for 'wall art'", "Write a script that pulls competitor shop sales daily", "How do I call the Etshop API?"]
+    }
+  }
+}

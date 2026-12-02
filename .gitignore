@@ -5,3 +5,4 @@ dist/
 .env.*
 key.pem
 .mcpregistry_*
+dist-workbuddy/
